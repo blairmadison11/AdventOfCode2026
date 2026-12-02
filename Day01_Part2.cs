@@ -4,9 +4,4 @@ foreach (var num in nums.Distinct())
 {
     pq.Enqueue(num, nums.Count(num));
 }
-var ans = 1;
-for (var i = 0; i < 3; ++i)
-{
-    ans *= pq.Dequeue();
-}
-Console.WriteLine(ans);
+Console.WriteLine(Enumerable.Range(0, 3).Aggregate(1, (a, c) => a *= pq.Dequeue()));
