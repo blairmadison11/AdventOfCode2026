@@ -11,12 +11,12 @@ while (prog.Count != 0)
 {
     for (int i = 0; i < wpr.Length; ++i)
     {
-        var loc = prog.Find(prio[prev][i]);
-        if (loc != null)
+        var next = prog.Find(prio[prev][i]);
+        if (next != null)
         {
             totalDist += (wpr.Length - i);
-            prev = loc.Value;
-            prog.Remove(loc);
+            prev = next.Value;
+            prog.Remove(next);
             break;
         }
     }
