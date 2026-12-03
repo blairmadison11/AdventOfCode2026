@@ -1,16 +1,4 @@
-var wp = "roygbv";
 var wpr = "rvbgyo";
-var table = new Dictionary<(char, char), int>();
-for (int i = 0; i < wp.Length; ++i)
-{
-    table[(wp[i], wp[i])] = wp.Length;
-    int dist = 1;
-    for (int j = (i + 1) % wp.Length; j != i; j = (j + 1) % wp.Length)
-    {
-        table[(wp[i], wp[j])] = dist;
-        ++dist;
-    }
-}
 var prio = new Dictionary<char, string>();
 for (int i = 0; i < wpr.Length; ++i)
 {
@@ -26,7 +14,7 @@ while (prog.Count != 0)
         var loc = prog.Find(prio[prev][i]);
         if (loc != null)
         {
-            totalDist += table[(prev, loc.Value)];
+            totalDist += (wpr.Length - i);
             prev = loc.Value;
             prog.Remove(loc);
             break;
