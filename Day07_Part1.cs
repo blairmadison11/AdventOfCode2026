@@ -29,7 +29,7 @@ Console.WriteLine(Relation.GetCoords("SHOVEL"));
 abstract class Relation
 {
     public static Dictionary<string, List<Relation>> dependencies = new Dictionary<string, List<Relation>>();
-    public static List<Relation> Visited = new List<Relation>(); 
+    public static HashSet<Relation> Visited = new HashSet<Relation>(); 
     public static void Add(string name, Relation r)
     {
         if (!dependencies.ContainsKey(name))
