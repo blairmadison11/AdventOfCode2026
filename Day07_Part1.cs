@@ -3,55 +3,59 @@ using System.Text.RegularExpressions;
 var lines = File.ReadAllLines("input.txt");
 foreach (var line in lines)
 {
+    var baseNode = line[..line.IndexOf(" ")];
     if (line.Contains(" is at "))
     {
-        var name = line[..line.IndexOf(" ")];
         var nums = Regex.Match(line, @"([-+]?\d+),([-+]?\d+)").Groups.Values.Skip(1).Select(x => int.Parse(x.Value)).ToArray();
-        Relation.Add(name, new AbsoluteRelation(nums[0], nums[1]));
+        Relation.Add(baseNode, new AbsoluteRelation(nums[0], nums[1]));
     }
     else if (line.Contains("from"))
     {
-        var name1 = line[..line.IndexOf(" ")];
-        var name2 = line[(line.LastIndexOf(" ") + 1)..];
+        var node2 = line[(line.LastIndexOf(" ") + 1)..];
         var nums = Regex.Match(line, @"([-+]?\d+),([-+]?\d+)").Groups.Values.Skip(1).Select(x => int.Parse(x.Value)).ToArray();
-        Relation.Add(name1, new OffsetRelation(name2, nums[0], nums[1]));
-        Relation.Add(name2, new OffsetRelation(name1, -nums[0], -nums[1]));
+        Relation.Add(baseNode, new OffsetRelation(node2, nums[0], nums[1]));
+        Relation.Add(node2, new OffsetRelation(baseNode, -nums[0], -nums[1]));
     }
     else if (line.Contains("between"))
     {
-        var initialNode = line[..line.IndexOf(" ")];
         var relNodes = Regex.Match(line, @"([A-Z]+) and ([A-Z]+)").Groups.Values.Skip(1).Select(x => x.Value).ToArray();
-        Relation.Add(initialNode, new BisectRelation(relNodes[0], relNodes[1]));
+        Relation.Add(baseNode, new BisectRelation(relNodes[0], relNodes[1]));
     }
 }
 Console.WriteLine(Relation.GetCoords("SHOVEL"));
 
 abstract class Relation
 {
-    public static Dictionary<string, List<Relation>> dependencies = new Dictionary<string, List<Relation>>();
-    public static HashSet<Relation> Visited = new HashSet<Relation>(); 
+    public static Dictionary<string, List<Relation>> allRelations = new Dictionary<string, List<Relation>>();
+    public static HashSet<string> Visited = new HashSet<string>(); 
     public static void Add(string name, Relation r)
     {
-        if (!dependencies.ContainsKey(name))
+        if (allRelations.ContainsKey(name))
         {
-            dependencies.Add(name, new List<Relation>() { r });
+            allRelations[name].Add(r);
         }
         else
         {
-            dependencies[name].Add(r);
+            allRelations.Add(name, new List<Relation>() { r });
         }
     }
 
-    public static Coordinates GetCoords(string node)
+    public static Coordinates GetCoords(string node) => GetCoords(node, new HashSet<string>());
+    public static Coordinates GetCoords(string node, HashSet<string> visited)
     {
-        var c = new Coordinates();
-        if (dependencies.ContainsKey(node))
+        if (!allRelations.ContainsKey(node))
         {
-            foreach (var r in dependencies[node])
+            throw new Exception("Encountered unknown node [" + node + "]!");
+        }
+        var c = new Coordinates();
+        if (!visited.Contains(node))
+        {
+            var nextVisited = new HashSet<string>(visited) { node };
+            foreach (var r in allRelations[node])
             {
-                if (!Visited.Contains(r))
+                if (!Visited.Contains(node))
                 {
-                    c = r.GetCoords();
+                    c = r.GetCoords(nextVisited);
                     if (!c.IsUndefined)
                     {
                         break;
@@ -62,14 +66,15 @@ abstract class Relation
         return c;
     }
 
-    protected abstract Coordinates GetCoords();
+    protected bool IsSolved => !solvedCoords.IsUndefined;
+    protected Coordinates solvedCoords = new Coordinates();
+    protected abstract Coordinates GetCoords(HashSet<string> visited);
 }
 
 class AbsoluteRelation : Relation
 {
-    private Coordinates absCoords;
-    public AbsoluteRelation(int x, int y) => absCoords = new Coordinates(x, y);
-    protected override Coordinates GetCoords() => absCoords;
+    public AbsoluteRelation(int x, int y) => solvedCoords.Set(x, y);
+    protected override Coordinates GetCoords(HashSet<string> visited) => solvedCoords;
 }
 
 class OffsetRelation : Relation
@@ -84,16 +89,17 @@ class OffsetRelation : Relation
         y = yOffset;
     }
 
-    protected override Coordinates GetCoords()
+    protected override Coordinates GetCoords(HashSet<string> visited)
     {
-        Relation.Visited.Add(this);
-        var coords = new Coordinates();
-        var relCoords = Relation.GetCoords(relativeNode);
-        if (!relCoords.IsUndefined)
+        if (!IsSolved)
         {
-            coords.Set(relCoords.X + x, relCoords.Y + y);
+            var relCoords = Relation.GetCoords(relativeNode, visited);
+            if (!relCoords.IsUndefined)
+            {
+                solvedCoords.Set(relCoords.X + x, relCoords.Y + y);
+            }
         }
-        return coords;
+        return solvedCoords;
     }
 }
 
@@ -107,17 +113,18 @@ class BisectRelation : Relation
         this.relNode2 = relNode2;
     }
 
-    protected override Coordinates GetCoords()
+    protected override Coordinates GetCoords(HashSet<string> visited)
     {
-        Relation.Visited.Add(this);
-        var coords = new Coordinates();
-        var relCoords1 = Relation.GetCoords(relNode1);
-        var relCoords2 = Relation.GetCoords(relNode2);
-        if (!relCoords1.IsUndefined && !relCoords2.IsUndefined)
+        if (!IsSolved)
         {
-            coords.Set((relCoords1.X + relCoords2.X) / 2, (relCoords1.Y + relCoords2.Y) / 2);
+            var relCoords1 = Relation.GetCoords(relNode1, visited);
+            var relCoords2 = Relation.GetCoords(relNode2, visited);
+            if (!relCoords1.IsUndefined && !relCoords2.IsUndefined)
+            {
+                solvedCoords.Set((relCoords1.X + relCoords2.X) / 2, (relCoords1.Y + relCoords2.Y) / 2);
+            }
         }
-        return coords;
+        return solvedCoords;
     }
 }
 
