@@ -24,11 +24,12 @@ foreach (var line in lines)
         Relation.Add(initialNode, new BisectRelation(relNodes[0], relNodes[1]));
     }
 }
-Console.WriteLine(Relation.GetCoords("SHOVEL", new List<Relation>()));
+Console.WriteLine(Relation.GetCoords("SHOVEL"));
 
 abstract class Relation
 {
     public static Dictionary<string, List<Relation>> dependencies = new Dictionary<string, List<Relation>>();
+    public static List<Relation> Visited = new List<Relation>(); 
     public static void Add(string name, Relation r)
     {
         if (!dependencies.ContainsKey(name))
@@ -41,16 +42,16 @@ abstract class Relation
         }
     }
 
-    public static Coordinates GetCoords(string node, List<Relation> visited)
+    public static Coordinates GetCoords(string node)
     {
         var c = new Coordinates();
         if (dependencies.ContainsKey(node))
         {
             foreach (var r in dependencies[node])
             {
-                if (!visited.Contains(r))
+                if (!Visited.Contains(r))
                 {
-                    c = r.GetCoords(visited);
+                    c = r.GetCoords();
                     if (!c.IsUndefined)
                     {
                         break;
@@ -62,7 +63,7 @@ abstract class Relation
     }
 
     protected List<string> nodes = new List<string>();
-    protected abstract Coordinates GetCoords(List<Relation> visited);
+    protected abstract Coordinates GetCoords();
 }
 
 class AbsoluteRelation : Relation
@@ -71,14 +72,10 @@ class AbsoluteRelation : Relation
 
     public AbsoluteRelation(int x, int y)
     {
-        
         absCoords = new Coordinates(x, y);
     }
 
-    protected override Coordinates GetCoords(List<Relation> visited)
-    {
-        return absCoords;
-    }
+    protected override Coordinates GetCoords() => absCoords;
 }
 
 class OffsetRelation : Relation
@@ -93,11 +90,11 @@ class OffsetRelation : Relation
         y = yOffset;
     }
 
-    protected override Coordinates GetCoords(List<Relation> visited)
+    protected override Coordinates GetCoords()
     {
-        visited.Add(this);
+        Relation.Visited.Add(this);
         var coords = new Coordinates();
-        var relCoords = Relation.GetCoords(relativeNode, visited);
+        var relCoords = Relation.GetCoords(relativeNode);
         if (!relCoords.IsUndefined)
         {
             coords.Set(relCoords.X + x, relCoords.Y + y);
@@ -116,12 +113,12 @@ class BisectRelation : Relation
         this.relNode2 = relNode2;
     }
 
-    protected override Coordinates GetCoords(List<Relation> visited)
+    protected override Coordinates GetCoords()
     {
-        visited.Add(this);
+        Relation.Visited.Add(this);
         var coords = new Coordinates();
-        var relCoords1 = Relation.GetCoords(relNode1, visited);
-        var relCoords2 = Relation.GetCoords(relNode2, visited);
+        var relCoords1 = Relation.GetCoords(relNode1);
+        var relCoords2 = Relation.GetCoords(relNode2);
         if (!relCoords1.IsUndefined && !relCoords2.IsUndefined)
         {
             coords.Set((relCoords1.X + relCoords2.X) / 2, (relCoords1.Y + relCoords2.Y) / 2);
