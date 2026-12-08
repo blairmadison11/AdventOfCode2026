@@ -27,7 +27,6 @@ Console.WriteLine(Relation.GetCoords("SHOVEL"));
 abstract class Relation
 {
     public static Dictionary<string, List<Relation>> allRelations = new Dictionary<string, List<Relation>>();
-    public static HashSet<string> Visited = new HashSet<string>(); 
     public static void Add(string name, Relation r)
     {
         if (allRelations.ContainsKey(name))
@@ -53,13 +52,10 @@ abstract class Relation
             var nextVisited = new HashSet<string>(visited) { node };
             foreach (var r in allRelations[node])
             {
-                if (!Visited.Contains(node))
+                c = r.GetCoords(nextVisited);
+                if (!c.IsUndefined)
                 {
-                    c = r.GetCoords(nextVisited);
-                    if (!c.IsUndefined)
-                    {
-                        break;
-                    }
+                    break;
                 }
             }
         }
