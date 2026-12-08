@@ -62,7 +62,6 @@ abstract class Relation
         return c;
     }
 
-    protected List<string> nodes = new List<string>();
     protected abstract Coordinates GetCoords();
 }
 
