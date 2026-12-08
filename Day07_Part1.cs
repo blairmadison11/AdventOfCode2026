@@ -64,13 +64,14 @@ abstract class Relation
 
     protected bool IsSolved => !solvedCoords.IsUndefined;
     protected Coordinates solvedCoords = new Coordinates();
-    protected abstract Coordinates GetCoords(HashSet<string> visited);
+    public Coordinates GetCoords(HashSet<string> visited) => IsSolved ? solvedCoords : Solve(visited);
+    protected abstract Coordinates Solve(HashSet<string> visited);
 }
 
 class AbsoluteRelation : Relation
 {
     public AbsoluteRelation(int x, int y) => solvedCoords.Set(x, y);
-    protected override Coordinates GetCoords(HashSet<string> visited) => solvedCoords;
+    protected override Coordinates Solve(HashSet<string> visited) => solvedCoords;
 }
 
 class OffsetRelation : Relation
@@ -85,15 +86,12 @@ class OffsetRelation : Relation
         y = yOffset;
     }
 
-    protected override Coordinates GetCoords(HashSet<string> visited)
+    protected override Coordinates Solve(HashSet<string> visited)
     {
-        if (!IsSolved)
+        var relCoords = Relation.GetCoords(relativeNode, visited);
+        if (!relCoords.IsUndefined)
         {
-            var relCoords = Relation.GetCoords(relativeNode, visited);
-            if (!relCoords.IsUndefined)
-            {
-                solvedCoords.Set(relCoords.X + x, relCoords.Y + y);
-            }
+            solvedCoords.Set(relCoords.X + x, relCoords.Y + y);
         }
         return solvedCoords;
     }
@@ -109,16 +107,13 @@ class BisectRelation : Relation
         this.relNode2 = relNode2;
     }
 
-    protected override Coordinates GetCoords(HashSet<string> visited)
+    protected override Coordinates Solve(HashSet<string> visited)
     {
-        if (!IsSolved)
+        var relCoords1 = Relation.GetCoords(relNode1, visited);
+        var relCoords2 = Relation.GetCoords(relNode2, visited);
+        if (!relCoords1.IsUndefined && !relCoords2.IsUndefined)
         {
-            var relCoords1 = Relation.GetCoords(relNode1, visited);
-            var relCoords2 = Relation.GetCoords(relNode2, visited);
-            if (!relCoords1.IsUndefined && !relCoords2.IsUndefined)
-            {
-                solvedCoords.Set((relCoords1.X + relCoords2.X) / 2, (relCoords1.Y + relCoords2.Y) / 2);
-            }
+            solvedCoords.Set((relCoords1.X + relCoords2.X) / 2, (relCoords1.Y + relCoords2.Y) / 2);
         }
         return solvedCoords;
     }
