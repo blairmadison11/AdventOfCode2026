@@ -68,12 +68,7 @@ abstract class Relation
 class AbsoluteRelation : Relation
 {
     private Coordinates absCoords;
-
-    public AbsoluteRelation(int x, int y)
-    {
-        absCoords = new Coordinates(x, y);
-    }
-
+    public AbsoluteRelation(int x, int y) => absCoords = new Coordinates(x, y);
     protected override Coordinates GetCoords() => absCoords;
 }
 
