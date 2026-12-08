@@ -4,7 +4,7 @@ var lines = File.ReadAllLines("input.txt");
 foreach (var line in lines)
 {
     var baseNode = line[..line.IndexOf(" ")];
-    if (line.Contains(" is at "))
+    if (line.Contains("is at"))
     {
         var nums = Regex.Match(line, @"([-+]?\d+),([-+]?\d+)").Groups.Values.Skip(1).Select(x => int.Parse(x.Value)).ToArray();
         Relation.Add(baseNode, new AbsoluteRelation(nums[0], nums[1]));
