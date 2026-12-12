@@ -8,28 +8,14 @@ foreach (var line in lines)
     var cond = Regex.Match(line, @"if acc ([<>]) (-?\d+)");
     if (cond.Success)
     {
-        if (cond.Groups[1].Value == "<")
-        {
-            exec = acc < long.Parse(cond.Groups[2].Value);
-        }
-        else
-        {
-            exec = acc > long.Parse(cond.Groups[2].Value);
-        }
+        exec = cond.Groups[1].Value == "<" ? acc < long.Parse(cond.Groups[2].Value) : acc > long.Parse(cond.Groups[2].Value);
     }
     if (exec)
     {
         var inst = Regex.Match(line, @"= (acc|-?\d+) ([+-]) (acc|-?\d+)");
-        var operand1 = inst.Groups[1].Value == "acc" ? acc : long.Parse(inst.Groups[1].Value);
-        var operand2 = inst.Groups[3].Value == "acc" ? acc : long.Parse(inst.Groups[3].Value);
-        if (inst.Groups[2].Value == "+")
-        {
-            acc = operand1 + operand2;
-        }
-        else
-        {
-            acc = operand1 - operand2;
-        }
+        var op1 = inst.Groups[1].Value == "acc" ? acc : long.Parse(inst.Groups[1].Value);
+        var op2 = inst.Groups[3].Value == "acc" ? acc : long.Parse(inst.Groups[3].Value);
+        acc = inst.Groups[2].Value == "+" ? op1 + op2 : op1 - op2;
     }
 }
 Console.WriteLine(acc);
